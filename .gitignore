@@ -25,10 +25,12 @@ htmlcov/
 data/*.db
 data/*.sqlite
 data/*.sqlite3
-data/raw_cache/
+data/raw_cache/*
+!data/raw_cache/.gitkeep
 data/predictions.json
 data/scrape_errors.log
-reports/
+reports/*.csv
+reports/*.json
 *.log
 
 # OS
