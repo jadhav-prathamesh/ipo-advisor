@@ -171,6 +171,24 @@ python main.py dashboard                        # wraps streamlit
 
 ---
 
+## 📊 Visual Insights — 7 New Charts (for portfolio impact)
+
+> All charts generated via `python reports/generate_visuals.py` — leakage-safe, reproducible.
+
+| | Chart | What it shows | Insight |
+|---|---|---|---|
+| <img src="reports/01_gmp_vs_listing_gain.png" width="220" /> | **GMP vs Listing Gain** `01` | Historical GMP (₹) vs actual gain % + trend | Correlation check: does grey market predict listing? |
+| <img src="reports/02_subscription_vs_gain.png" width="220" /> | **Subscription vs Gain** `02` | Total sub (log, bubble=issue size, color=QIB) vs gain | Demand without QIB often fizzles |
+| <img src="reports/03_feature_importance.png" width="220" /> | **Feature Importance** `03` | Top 12 `|coef|` from LogisticRegression | Which signals actually drive the model |
+| <img src="reports/04_gmp_distribution.png" width="220" /> | **GMP Distribution** `04` | Hist vs Live GMP histogram | Live premium regime vs history |
+| <img src="reports/05_live_gmp_premium.png" width="220" /> | **Live GMP Premium %** `05` | 15 live IPOs ranked by GMP/price % | Instant market heatmap |
+| <img src="reports/06_backtest_cumulative.png" width="220" /> | **Backtest Equity** `06` | Cumulative actual gain: all vs Model INVEST (4) | Model picks 60.5% avg vs 25.9% baseline |
+| <img src="reports/07_allotment_vs_demand.png" width="220" /> | **Allotment vs Demand** `07` | Retail prob = 1/N vs sub (log, color=gain) | Why high sub kills retail odds |
+
+**Quick view in repo:** `reports/01_*.png` … `07_*.png` + `pred_vs_actual.png` + `baseline_comparison.png`. Regenerate anytime: `python reports/generate_visuals.py`.
+
+---
+
 ## 📁 Project Structure
 
 ```
