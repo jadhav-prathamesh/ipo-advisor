@@ -1,0 +1,73 @@
+{
+  "training_date": "2026-09-07T22:26:04.187294",
+  "n_rows": 9,
+  "feature_names": [
+    "issue_price_low",
+    "issue_price_high",
+    "lot_size",
+    "issue_size_cr",
+    "qib_sub",
+    "nii_sub",
+    "retail_sub",
+    "total_sub",
+    "gmp_day1",
+    "gmp_day2",
+    "gmp_final",
+    "gmp_value",
+    "gmp_pct",
+    "gmp",
+    "gmp_average",
+    "gmp_min",
+    "gmp_max",
+    "gmp_volatility",
+    "gmp_change",
+    "gmp_change_pct",
+    "gmp_trend_slope",
+    "gmp_acceleration",
+    "total_subscription",
+    "qib_subscription",
+    "nii_subscription",
+    "retail_subscription",
+    "qib_to_total_ratio",
+    "nii_to_total_ratio",
+    "retail_to_total_ratio",
+    "qib_to_retail_ratio",
+    "nii_to_retail_ratio",
+    "subscription_momentum",
+    "sub_momentum",
+    "subscription_acceleration",
+    "issue_size",
+    "price_band_width",
+    "days_to_close",
+    "days_to_listing",
+    "sector_unknown",
+    "retail_allotment_probability",
+    "allotment_probability_retail"
+  ],
+  "target": "listing_gain_pct > 10",
+  "validation": "TimeSeriesSplit n_splits=4",
+  "model_type": "LogisticRegression",
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "roc_auc": null
+  },
+  "all_models": {
+    "LogisticRegression": {
+      "accuracy": 1.0,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "roc_auc": null
+    },
+    "RandomForest": {
+      "accuracy": 0.75,
+      "precision": 0.25,
+      "recall": 0.25,
+      "f1": 0.25,
+      "roc_auc": null
+    }
+  }
+}

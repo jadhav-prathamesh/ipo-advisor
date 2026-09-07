@@ -1,0 +1,11 @@
+Windows: use python -m streamlit (fixed main.py dashboard to try sys.executable -m streamlit first):
+
+
+pip install -r requirements.txt  # if needed
+
+
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run dashboard/app.py --server.headless true
+# or
+python main.py dashboard
+

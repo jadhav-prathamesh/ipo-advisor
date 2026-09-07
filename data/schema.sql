@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS historical_ipos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    issue_price_low REAL,
+    issue_price_high REAL,
+    lot_size INTEGER,
+    issue_size_cr REAL,
+    sector TEXT,
+    open_date TEXT,
+    close_date TEXT,
+    listing_date TEXT,
+    qib_sub REAL,
+    nii_sub REAL,
+    retail_sub REAL,
+    total_sub REAL,
+    gmp_day1 REAL,
+    gmp_day2 REAL,
+    gmp_final REAL,
+    listing_open_price REAL,
+    listing_close_price REAL,
+    listing_gain_pct REAL
+);
+
+CREATE TABLE IF NOT EXISTS live_ipo_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    snapshot_date TEXT NOT NULL,
+    issue_price_low REAL,
+    issue_price_high REAL,
+    lot_size INTEGER,
+    issue_size_cr REAL,
+    sector TEXT,
+    open_date TEXT,
+    close_date TEXT,
+    listing_date TEXT,
+    qib_sub REAL,
+    nii_sub REAL,
+    retail_sub REAL,
+    total_sub REAL,
+    gmp_value REAL
+);

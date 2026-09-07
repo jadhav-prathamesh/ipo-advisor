@@ -1,0 +1,69 @@
+{
+  "training_date": "2026-09-07T22:26:08.242638",
+  "n_rows": 9,
+  "feature_names": [
+    "issue_price_low",
+    "issue_price_high",
+    "lot_size",
+    "issue_size_cr",
+    "qib_sub",
+    "nii_sub",
+    "retail_sub",
+    "total_sub",
+    "gmp_day1",
+    "gmp_day2",
+    "gmp_final",
+    "gmp_value",
+    "gmp_pct",
+    "gmp",
+    "gmp_average",
+    "gmp_min",
+    "gmp_max",
+    "gmp_volatility",
+    "gmp_change",
+    "gmp_change_pct",
+    "gmp_trend_slope",
+    "gmp_acceleration",
+    "total_subscription",
+    "qib_subscription",
+    "nii_subscription",
+    "retail_subscription",
+    "qib_to_total_ratio",
+    "nii_to_total_ratio",
+    "retail_to_total_ratio",
+    "qib_to_retail_ratio",
+    "nii_to_retail_ratio",
+    "subscription_momentum",
+    "sub_momentum",
+    "subscription_acceleration",
+    "issue_size",
+    "price_band_width",
+    "days_to_close",
+    "days_to_listing",
+    "sector_unknown",
+    "retail_allotment_probability",
+    "allotment_probability_retail"
+  ],
+  "target": "listing_gain_pct",
+  "validation": "TimeSeriesSplit n_splits=4",
+  "model_type": "GradientBoosting",
+  "metrics": {
+    "mae": 26.15110240847496,
+    "rmse": 26.15110240847496,
+    "r2": null
+  },
+  "all_models": {
+    "RandomForest": {
+      "mae": 27.760399999999997,
+      "rmse": 27.760399999999997,
+      "r2": null
+    },
+    "GradientBoosting": {
+      "mae": 26.15110240847496,
+      "rmse": 26.15110240847496,
+      "r2": null
+    }
+  },
+  "residual_std": 0.0006653675369925339,
+  "note": "predicted_roi interval = prediction +/- residual_std (approx 68% confidence). If n<20, interval is unreliable."
+}
