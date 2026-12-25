@@ -79,7 +79,8 @@ def test_multiple_matches():
             find_live_ipo("ABC", str(db))
         assert "Multiple IPOs found" in str(exc.value)
 
-# 7. Live IPO scraping (basic smoke)
+# 7. Live IPO scraping (basic smoke - hits network)
+@pytest.mark.network
 def test_live_ipo_scraping():
     # This may hit network, but should at least return list without crashing
     # Use cache if available

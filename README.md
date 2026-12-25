@@ -1,257 +1,229 @@
-# 📈 IPO Advisor — Explainable IPO Decision Support System
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" />
-  <img src="https://img.shields.io/badge/XGBoost-EC5500?style=for-the-badge&logo=xgboost&logoColor=white" />
-  <img src="https://img.shields.io/badge/Scikit_Learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" />
-</p>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:065f46,100:10b981&height=175&section=header&text=IPO%20Advisor&fontSize=40&fontColor=ffffff&fontAlignY=38&desc=Explainable%20IPO%20Decision%20Support%20%C2%B7%20GMP%20%2B%20Subscription%20%2B%20Allotment%20Odds%20%2B%20ML&descSize=14&descColor=d1fae5&descAlignY=63" width="100%" alt="IPO Advisor Banner"/>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Data-Chittorgarh%20%7C%20InvestorGain-2E7D32?style=flat-square" />
-  <img src="https://img.shields.io/badge/ML-Explainable-6A1B9A?style=flat-square" />
-  <img src="https://img.shields.io/badge/CV-TimeSeriesSplit-00897B?style=flat-square" />
-  <img src="https://img.shields.io/badge/Not%20Financial%20Advice-C62828?style=flat-square" />
-</p>
+<br/>
 
-> **Live GMP + Subscription Momentum + Allotment Probability + ML → INVEST / WATCH / AVOID — with WHY.**
+[![CI](https://github.com/jadhav-prathamesh/ipo-advisor/actions/workflows/ci.yml/badge.svg?style=for-the-badge)](https://github.com/jadhav-prathamesh/ipo-advisor/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-63%20offline%20passing-10b981?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
+[![Explore the diagram](https://img.shields.io/badge/Explore%20the%20diagram-GitDiagram-6d28d9?style=for-the-badge&logo=mermaid&logoColor=white)](https://gitdiagram.com/jadhav-prathamesh/ipo-advisor)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.37-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](dashboard/app.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
 
-No hype. No *guaranteed listing gains*. Just probabilities, expected value, and backtested evidence. Grey Market Premium is an unregulated signal — this system treats it as *one feature*, not gospel.
+<br/>
+
+**Live GMP + Subscription Momentum + SEBI Allotment Probability + ML → `INVEST` / `WATCH` / `AVOID` — with plain-English reasoning.**
+
+*No hype. No guaranteed listing gains. Not financial advice.*
+
+[📐 **Architecture**](#-architecture) &nbsp;·&nbsp;
+[🧠 **Decision Logic**](#-how-it-decides-transparent-no-black-box) &nbsp;·&nbsp;
+[📊 **Visual Insights**](#-visual-insights) &nbsp;·&nbsp;
+[⚙️ **Quick Start**](#-quick-start) &nbsp;·&nbsp;
+[🔧 **CLI & Config**](#-cli-reference-12-commands)
+
+</div>
 
 ---
 
-## ✨ Live Demo (30 seconds)
+## 🎯 The Problem
 
-```bash
-python -m streamlit run dashboard/app.py
-# → Search "Manika Plastech" → See: GMP trend, subscription bars, allotment gauge, score 29.6/100 → AVOID
+Retail IPO investors often rely on a single unregulated number (Grey Market Premium) while ignoring **subscription quality (QIB vs. Retail)**, **allotment probability**, and **capital lock-up**. IPO Advisor combines those signals into an **explainable 0–100 score**, shows exact positive and risk factors, models Bear/Base/Bull scenarios, and enforces conservative safeguards when labeled historical data is small.
+
+---
+
+## 📐 Architecture — Leakage-Safe & Rate-Limited
+
+```mermaid
+flowchart LR
+    classDef src fill:#334155,stroke:#94a3b8,color:#ffffff,stroke-width:1.5px
+    classDef db fill:#1d4ed8,stroke:#93c5fd,color:#ffffff,stroke-width:2px
+    classDef ml fill:#0f766e,stroke:#5eead4,color:#ffffff,stroke-width:1.5px
+    classDef out fill:#6d28d9,stroke:#c4b5fd,color:#ffffff,stroke-width:1.5px
+
+    A["Chittorgarh<br/>Price / Sub / Dates"]:::src
+    B["InvestorGain<br/>GMP"]:::src
+    C[("SQLite<br/>data/ipo_data.db<br/>+ raw_cache/")]:::db
+    D["feature_builder.py<br/>41 leakage-safe features<br/>+ SEBI 1/N allotment"]:::ml
+    E["model/train.py<br/>Classifier: gain &gt; 10%<br/>TimeSeriesSplit=4"]:::ml
+    F["model/roi_model.py<br/>Regressor: gain %<br/>RF / GradientBoosting"]:::ml
+    G["recommendation_engine<br/>0–100 explainable score"]:::ml
+    H["Streamlit Dashboard<br/>dashboard/app.py"]:::out
+    I["CLI (12 commands)<br/>main.py"]:::out
+    J["Scheduler (18:00 IST)<br/>scheduler/refresh_job.py"]:::src
+
+    A --> C
+    B --> C
+    C --> D
+    D --> E --> G
+    D --> F --> G
+    G --> H
+    G --> I
+    C --> J
 ```
-
-<p align="center">
-  <img src="reports/pred_vs_actual.png" width="49%" />
-  <img src="reports/baseline_comparison.png" width="49%" />
-  <br/>
-  <em>Left: Predicted vs Actual listing gain • Right: Model vs Rule Baseline</em>
-</p>
 
 ---
 
 ## 🧠 How It Decides (Transparent, No Black Box)
 
-**Every prediction shows the math.** Score = weighted sum → 0–100:
-
 | Signal | Weight | What it measures |
 | :--- | :---: | :--- |
-| **GMP %** | 22% | Grey market premium / issue price |
-| **Total Subscription** | 15% | Overall demand |
-| **QIB Subscription** | 10% | Institutional confidence |
-| **GMP Trend Slope** | 8% | Rising / falling momentum |
-| **GMP Volatility** | 7% | Stability |
-| **Predicted Gain (Regressor)** | 15% | ML ROI estimate |
-| **ML Prob (Classifier)** | 13% | P(listing_gain > 10%) |
-| **Allotment Probability** | 10% | SEBI 1/N retail odds |
+| **GMP %** | `22%` | Grey market premium / issue price |
+| **Total Subscription** | `15%` | Overall demand |
+| **Predicted Gain (Regressor)** | `15%` | ML ROI estimate |
+| **ML Prob (Classifier)** | `13%` | `P(listing_gain > 10%)` |
+| **QIB Subscription** | `10%` | Institutional confidence |
+| **Allotment Probability** | `10%` | SEBI `1/N` retail odds |
+| **GMP Trend Slope** | `8%` | Rising / falling momentum |
+| **GMP Volatility** | `7%` | Stability |
 
-**Decision:**
-- `60–100` → **INVEST** 🟢
-- `40–59` → **WATCH** 🟡
-- `0–39` → **AVOID** 🔴
+**Decision bands:** `60–100` → **INVEST** · `40–59` → **WATCH** · `0–39` → **AVOID**
 
-**Safeguards:** Small data dampens confidence. Low ML probability caps at WATCH. High volatility → HIGH risk. No single signal can force INVEST.
-
-**Example output for `LCC Projects Ltd` (09 Sep 2026):**
-
-```json
-{
-  "ipo_name": "LCC Projects",
-  "gmp_pct": 0.164,
-  "total_subscription": 0.0,
-  "allotment_probability_retail": 1.0,
-  "predicted_gain": -0.79,
-  "ml_probability": 0.31,
-  "recommendation": "AVOID",
-  "score": 25.9,
-  "risk_level": "HIGH",
-  "explanation": "GMP 16.4% over issue with 0.0x subscription. Retail odds 100% but no institutional flow. Regime negative."
-}
-```
-
-Each result includes **Positive Factors**, **Risk Factors**, and a plain-English **Why**.
-
----
-
-## 📊 Live Table — Real Scrape 07 Sep 2026 (Open IPOs)
-
-| IPO | Start | End | Price Band | GMP* |
-| :--- | :--- | :--- | :--- | :--- |
-| Manika Plastech | 11-09-2026 | 16-09-2026 | ₹40–43 | ₹17 |
-| Veegaland Developers | 10-09-2026 | 15-09-2026 | ₹130–140 | ₹30 |
-| LCC Projects | 09-09-2026 | 11-09-2026 | ₹139–146 | ₹24 |
-| Anik Industries | 08-09-2026 | 10-09-2026 | ₹85–90 | — |
-
-*GMP from InvestorGain, cached 6h. `—` = N/A (not yet open / not quoted). Table updates via `Refresh Live Data`.*
-
----
-
-## 🏗️ Architecture — Leakage-Safe, Rate-Limited
-
-```mermaid
-flowchart LR
-    A[Chittorgarh\nPrice / Sub / Dates] --> C[(SQLite\nipo_data.db\n6h Cache)]
-    B[InvestorGain\nGMP] --> C
-    C --> D[feature_builder\n40+ leakage-safe features\n+ SEBI allotment 1/N]
-    D --> E[train.py\nClassifier: gain >10%\nTimeSeriesSplit=4]
-    D --> F[roi_model.py\nRegressor: gain %\nRF / XGB]
-    E --> G[recommendation_engine\n0-100 Explainable]
-    F --> G
-    G --> H[Streamlit Dashboard\n10 sections + Calculator]
-    G --> I[CLI: predict / scenario / backtest]
-    C --> J[Scheduler 18:00 IST\nrefresh_job + pipeline]
-```
-
-*   **Scraper:** `scraper/base_scraper.py` — Playwright `chromium`, `time.sleep(4)` respect, `.html` file cache in `data/raw_cache/`, fallback URLs when Chittorgarh changes.
-*   **Features:** `feature_builder.py` — `gmp_volatility`, `subscription_momentum`, `qib_to_retail_ratio`, `gmp_trend_slope`, `retail_allotment_probability`. No post-listing leakage.
-*   **Validation:** `data_validation/validator.py` — TimeSeriesSplit, not ShuffleSplit.
-
----
-
-## 🚀 Quickstart — Full Pipeline in 5 Minutes
-
-```bash
-# 0. One-time setup
-pip install -r requirements.txt
-playwright install chromium
-
-# 1. Init & ingest
-python main.py init-db                          # data/ipo_data.db from schema.sql
-python main.py scrape-historical --limit 50     # closed IPOs for training
-python main.py scrape-live                      # 22 live → table with Start/End/GMP
-
-# 2. Train
-python main.py train                            # classifier → model/model_metadata.json
-python main.py train-roi                        # regressor  → model/roi_model_metadata.json
-
-# 3. Evaluate
-python main.py validate-data
-python main.py backtest                         # writes reports/*.png + reports/backtest_report.json
-
-# 4. Predict
-python main.py live-ipos                        # pretty table
-python main.py predict --ipo "Manika Plastech"  # tolerant: Ltd = Limited, Co = Company
-python main.py scenario --ipo "Manika Plastech" --investment 50000  # Bear/Base/Bull
-python main.py analyze-live                     # interactive pick 1..N
-
-# 5. Dashboard
-python -m streamlit run dashboard/app.py        # preferred
-# or
-python main.py dashboard                        # wraps streamlit
-```
-
-**Tolerant IPO lookup:** `Ltd` ↔ `Limited`, `Co.` ↔ `Co` ↔ `Company`, case/space/punctuation ignored. Fuzzy partial match if exact misses.
-
----
-
-## 🖥️ Dashboard — 10 Sections
-
-`dashboard/app.py` — no black box:
-
-1.  **Live Table** — searchable, sortable, pills for `Closing Today`, color-coded subscription
-2.  **Select IPO** — tolerant dropdown (normalized names)
-3.  **Overview** — price band, lot size, issue size, sector, dates
-4.  **GMP Trend** — InvestorGain sparkline (cached), `N/A` handled
-5.  **Subscription** — QIB / NII / Retail bars vs total
-6.  **Allotment** — SEBI retail probability gauge
-7.  **Model** — Classifier prob + Regressor gain % with confidence interval
-8.  **Calculator** — lots, capital, break-even
-9.  **Decision** — INVEST/WATCH/AVOID pill + 0–100 score bar
-10. **Explanation** — Positive vs Risk factors, plain English
-
-`🔄 Refresh Live IPO Data` — rescrapes Chittorgarh + InvestorGain, updates DB. DB-first cache → dashboard loads in <1s; scrape only on demand (cached 5 min).
-
-**Scheduler:** `scheduler/refresh_job.py` (daily 18:00 IST) + `scheduler/pipeline.py` (full ingest → train → predict). APScheduler-based.
-
----
-
-## 📊 Visual Insights — 7 New Charts (for portfolio impact)
-
-> All charts generated via `python reports/generate_visuals.py` — leakage-safe, reproducible.
-
-| | Chart | What it shows | Insight |
-|---|---|---|---|
-| <img src="reports/01_gmp_vs_listing_gain.png" width="220" /> | **GMP vs Listing Gain** `01` | Historical GMP (₹) vs actual gain % + trend | Correlation check: does grey market predict listing? |
-| <img src="reports/02_subscription_vs_gain.png" width="220" /> | **Subscription vs Gain** `02` | Total sub (log, bubble=issue size, color=QIB) vs gain | Demand without QIB often fizzles |
-| <img src="reports/03_feature_importance.png" width="220" /> | **Feature Importance** `03` | Top 12 `|coef|` from LogisticRegression | Which signals actually drive the model |
-| <img src="reports/04_gmp_distribution.png" width="220" /> | **GMP Distribution** `04` | Hist vs Live GMP histogram | Live premium regime vs history |
-| <img src="reports/05_live_gmp_premium.png" width="220" /> | **Live GMP Premium %** `05` | 15 live IPOs ranked by GMP/price % | Instant market heatmap |
-| <img src="reports/06_backtest_cumulative.png" width="220" /> | **Backtest Equity** `06` | Cumulative actual gain: all vs Model INVEST (4) | Model picks 60.5% avg vs 25.9% baseline |
-| <img src="reports/07_allotment_vs_demand.png" width="220" /> | **Allotment vs Demand** `07` | Retail prob = 1/N vs sub (log, color=gain) | Why high sub kills retail odds |
-
-**Quick view in repo:** `reports/01_*.png` … `07_*.png` + `pred_vs_actual.png` + `baseline_comparison.png`. Regenerate anytime: `python reports/generate_visuals.py`.
-
----
-
-## 📁 Project Structure
-
-```
-.
-├── scraper/            # base_scraper, historical_scraper, live_scraper (cached, rate-limited)
-├── features/           # allotment_probability (1/N), feature_builder (40+)
-├── model/              # rule_based_baseline, train, roi_model, predict, recommendation_engine, investment_calculator
-├── data_validation/    # cleaner, validator, quality_report
-├── backtesting/        # backtester, metrics, report
-├── dashboard/app.py    # Streamlit 10-section app (DB-first, cached GMP)
-├── scheduler/          # refresh_job (18:00 IST), pipeline
-├── data/
-│   ├── schema.sql
-│   ├── ipo_data.db     # (git-ignored, regeneratable)
-│   └── raw_cache/      # (git-ignored, .html file cache)
-├── main.py             # 11 CLI commands
-├── schema.sql
-└── tests/              # 63 tests (allotment, features, model, calculator, live-ipo)
-```
-
----
-
-## 🧪 Test & Metrics
-
-```bash
-python -m pytest tests -q  # 63 tests
-```
-
-**Current training snapshot (9 labeled rows, TimeSeriesSplit=4 — tiny, not robustly claimed):**
-*   `LogisticRegression`: Accuracy 1.0, Precision 0.50, Recall 0.50, F1 0.50
-*   `RandomForest`: Accuracy 0.75, Precision 0.25 — shows need for more data.
-*   Backtest writes `reports/backtest_results.csv`, `reports/backtest_report.json`.
-
-> Small data dampening is intentional — scores stay conservative until more IPOs ingested.
-
----
-
-## 🔧 CLI Reference
-
-| Command | What it does |
-| :--- | :--- |
-| `init-db` | Create `data/ipo_data.db` from `schema.sql` |
-| `scrape-historical --limit N` | Scrape N closed IPOs (training data) |
-| `scrape-live` | Scrape currently open IPOs |
-| `live-ipos` | Show live table (tolerant names, dates, GMP) |
-| `analyze-live` | Pick number 1..N → full analysis |
-| `train` | Train classifier: `listing_gain >10%` |
-| `train-roi` | Train regressor: `listing_gain %` |
-| `validate-data` | Data quality report |
-| `backtest` | Historical backtest → `reports/` |
-| `predict --ipo "Name"` | Predict for one live IPO (fuzzy) |
-| `scenario --ipo "Name" --investment 50000` | Bear/Base/Bull PnL |
-| `dashboard` | Launch Streamlit (`--server.headless true`) |
-
----
-
-## ⚠️ Disclaimer
-
-> This tool provides a **data-driven signal**, not financial advice. GMP is an **unregulated grey-market indicator** and can diverge significantly from actual listing performance. IPO investing carries real risk of loss. Use allotment probability, expected value, and backtested signals to inform — not replace — your diligence. Past backtest performance on a small historical sample does not guarantee future listing gains.
-
----
+**Safeguards:** Small training sets dampen confidence; low ML probability caps at `WATCH`; high volatility sets `HIGH` risk.
 
 <p align="center">
-  <em>Built explainability-first — every INVEST shows Positive/Risk factors and plain-English WHY.</em> <br/>
-  <a href="https://github.com/jadhav-prathamesh/ipo-advisor">jadhav-prathamesh/ipo-advisor</a> • Python 3.12 • 63 tests passing
+  <img src="reports/pred_vs_actual.png" width="49%" alt="Predicted vs Actual"/>
+  <img src="reports/baseline_comparison.png" width="49%" alt="Model vs Rule Baseline"/>
+  <br/>
+  <em>Left: Predicted vs Actual listing gain &nbsp;·&nbsp; Right: Model vs Rule Baseline</em>
 </p>
+
+---
+
+## 📊 Visual Insights
+
+Generated reproducibly via `python reports/generate_visuals.py`:
+
+| Preview | Chart | What it shows |
+| :--- | :--- | :--- |
+| <img src="reports/01_gmp_vs_listing_gain.png" width="210" alt="GMP vs listing gain"/> | **GMP vs Listing Gain** | Historical GMP (₹) vs actual listing gain % |
+| <img src="reports/02_subscription_vs_gain.png" width="210" alt="Subscription vs gain"/> | **Subscription vs Gain** | Total subscription (log, color = QIB) vs gain |
+| <img src="reports/03_feature_importance.png" width="210" alt="Feature importance"/> | **Feature Importance** | Top 12 `\|coef\|` from LogisticRegression |
+| <img src="reports/04_gmp_distribution.png" width="210" alt="GMP distribution"/> | **GMP Distribution** | Historical vs live GMP distribution |
+| <img src="reports/05_live_gmp_premium.png" width="210" alt="Live GMP premium"/> | **Live GMP Premium %** | Live IPOs ranked by GMP/price % |
+| <img src="reports/06_backtest_cumulative.png" width="210" alt="Backtest equity"/> | **Backtest Cumulative Gain** | Historical sample: all vs Model INVEST picks |
+| <img src="reports/07_allotment_vs_demand.png" width="210" alt="Allotment vs demand"/> | **Allotment vs Demand** | Retail probability (`1/N`) vs subscription |
+
+---
+
+## ⚙️ Quick Start
+
+```bash
+git clone https://github.com/jadhav-prathamesh/ipo-advisor.git
+cd ipo-advisor
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+playwright install chromium        # required only for live scraping
+
+# 1. Initialize DB & ingest data
+python main.py init-db
+python main.py scrape-historical --limit 50
+python main.py scrape-live
+
+# 2. Train & evaluate
+python main.py train               # updates model/model_metadata.json
+python main.py train-roi           # updates model/roi_model_metadata.json
+python main.py backtest
+
+# 3. Launch dashboard (opens instantly even before scraping)
+python -m streamlit run dashboard/app.py
+```
+
+### Run with Docker *(optional)*
+
+```bash
+docker build -t ipo-advisor .
+docker run --rm -p 8501:8501 ipo-advisor
+```
+
+> *Note:* Docker is not installed on the authoring machine, so verify `docker build` in a Docker-enabled environment.
+
+### Run Tests
+
+```bash
+# Fast deterministic offline suite (63 tests — matches CI)
+python -m pytest -m "not network" -v
+
+# Optional live-network scraper smoke test
+python -m pytest -m network -v
+```
+
+---
+
+## 🔧 CLI Reference (12 commands)
+
+| Command | Purpose |
+| :--- | :--- |
+| `init-db` | Create `data/ipo_data.db` from `data/schema.sql` |
+| `scrape-historical --limit N` | Scrape N closed IPOs for training |
+| `scrape-live` | Scrape currently open IPOs |
+| `live-ipos` | Print live IPO table (normalized names, dates, GMP) |
+| `analyze-live` | Interactive picker `1..N` → full analysis |
+| `train` | Train classifier (`listing_gain_pct > 10`) |
+| `train-roi` | Train ROI regressor (`listing_gain_pct`) |
+| `validate-data` | Run data quality checks on DB |
+| `backtest` | Run historical backtest → `reports/` |
+| `predict --ipo "Name"` | Predict for one live IPO (fuzzy lookup) |
+| `scenario --ipo "Name" --investment 50000` | Bear / Base / Bull PnL breakdown |
+| `dashboard` | Launch Streamlit (`dashboard/app.py`) |
+
+## ⚙️ Configuration
+
+Copy `.env.example` to `.env` if overriding defaults (no API keys required):
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `IPO_DB_PATH` | `data/ipo_data.db` | Override SQLite database path |
+| `IPO_AUTO_SCRAPE` | `0` | Set to `1` to auto-scrape live sites on dashboard startup when the DB is empty |
+| `STREAMLIT_SERVER_PORT` | `8501` | Port exposed by Streamlit / Docker |
+
+---
+
+## 📂 Project Structure
+
+```text
+.
+├── .github/workflows/ci.yml        # CLI smoke check + offline pytest (Python 3.12)
+├── backtesting/                    # backtester, metrics, report
+├── dashboard/app.py                # 10-section Streamlit app (fast empty-DB boot)
+├── data/schema.sql                 # SQLite schema (ipo_data.db & raw_cache/ gitignored)
+├── data_validation/                # cleaner, validator, quality_report
+├── features/                       # SEBI 1/N allotment odds + 41-feature builder
+├── model/                          # classifier, ROI regressor, metadata JSON, calculator
+├── reports/                        # generate_visuals.py + 9 generated chart PNGs
+├── scheduler/                      # APScheduler daily 18:00 IST refresh job
+├── scraper/                        # Chittorgarh & InvestorGain scrapers (rate-limited)
+├── tests/                          # 63 offline unit/smoke tests + 1 network test
+├── .env.example
+├── Dockerfile
+├── pytest.ini
+├── requirements.txt
+└── LICENSE                         # MIT License
+```
+
+---
+
+## 🧪 Current Model Metadata & Honest Limitations
+
+From `model/model_metadata.json` and `model/roi_model_metadata.json` (**`n_rows = 9`** labeled IPOs, `TimeSeriesSplit n_splits = 4`):
+
+- **Classifier (`LogisticRegression`):** Accuracy `1.0`, Precision `0.50`, Recall `0.50`, F1 `0.50`, ROC-AUC `null`
+- **Classifier (`RandomForest`):** Accuracy `0.75`, Precision `0.25`, Recall `0.25`, F1 `0.25`
+- **ROI Regressor (`GradientBoosting`):** MAE `26.15`, RMSE `26.15`, R² `null`
+- **ROI Regressor (`RandomForest`):** MAE `27.76`, RMSE `27.76`, R² `null`
+
+> [!WARNING]
+> **Small sample size & financial disclaimer:** Only **9 labeled historical IPOs** are reflected in the committed metadata JSONs — metrics and confidence intervals are **not statistically robust** until more closed IPOs are scraped and retrained. This project is for **educational / decision-support purposes only** and is **not financial advice**. Grey Market Premium (GMP) is unregulated and can diverge sharply from listing price.
+
+---
+
+<div align="center">
+
+Built by [Prathamesh Jadhav](https://github.com/jadhav-prathamesh) · [LinkedIn](https://www.linkedin.com/in/prathmesh--jadhav) · [MIT License](LICENSE)
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:10b981,50:065f46,100:0f172a&height=85&section=footer" width="100%" alt="Footer Wave"/>
+
+</div>

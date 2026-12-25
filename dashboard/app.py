@@ -1,4 +1,5 @@
 """dashboard/app.py - IPO Advisor — User-friendly, inspired by Chittorgarh + InvestorGain"""
+import os
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -23,6 +24,9 @@ DISCLAIMER = "Model output is a data-driven signal and not financial advice. IPO
 
 # ---------- Helpers ----------
 def get_db_path():
+    env_db = os.getenv("IPO_DB_PATH")
+    if env_db:
+        return Path(env_db)
     for p in [Path("data/ipo_data.db"), Path("data/ipo.db")]:
         if p.exists():
             return p
@@ -153,10 +157,10 @@ def _cached_gmp(name: str):
     except Exception:
         return []
 
-# Prefer DB for instant load
+# Prefer DB for instant load; only auto-scrape on startup when opted in via IPO_AUTO_SCRAPE=1.
 open_ipos = load_live_from_db()
-# If DB empty (first run after init-db), try one live scrape with spinner
-if not open_ipos:
+auto_scrape = os.getenv("IPO_AUTO_SCRAPE", "0").strip().lower() in ("1", "true", "yes")
+if not open_ipos and auto_scrape:
     with st.spinner("Loading live IPOs… (first fetch may take 20s)"):
         try:
             scraped = _cached_scrape()
@@ -175,6 +179,12 @@ if not open_ipos:
         except Exception as e:
             load_error = str(e)
             open_ipos = load_live_from_db()
+elif not open_ipos:
+    st.info(
+        "No cached live IPO snapshots found yet. Click **Refresh live data** in the sidebar, "
+        "run `python main.py init-db && python main.py scrape-live`, or set `IPO_AUTO_SCRAPE=1`.",
+        icon="ℹ️",
+    )
 
 if load_error:
     st.warning(f"Live scrape warning: {load_error}")
