@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:065f46,100:10b981&height=175&section=header&text=IPO%20Advisor&fontSize=40&fontColor=ffffff&fontAlignY=38&desc=Explainable%20IPO%20Decision%20Support%20%C2%B7%20GMP%20%2B%20Subscription%20%2B%20Allotment%20Odds%20%2B%20ML&descSize=14&descColor=d1fae5&descAlignY=63" width="100%" alt="IPO Advisor Banner"/>
+<img src="assets/banner.svg" width="100%" alt="IPO Advisor Banner"/>
+
+<br/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=10B981&center=true&vCenter=true&width=680&height=44&lines=Explainable%200-100%20Score%20-%3E%20INVEST%20%2F%20WATCH%20%2F%20AVOID;TimeSeriesSplit%20CV%20%C2%B7%20SEBI%201%2FN%20Allotment%20Odds;12%20CLI%20Commands%20%C2%B7%2063%20Offline%20Tests%20Passing" alt="IPO Advisor Typing Animation"/>
 
 <br/>
 
@@ -224,6 +228,6 @@ From `model/model_metadata.json` and `model/roi_model_metadata.json` (**`n_rows 
 
 Built by [Prathamesh Jadhav](https://github.com/jadhav-prathamesh) · [LinkedIn](https://www.linkedin.com/in/prathmesh--jadhav) · [MIT License](LICENSE)
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:10b981,50:065f46,100:0f172a&height=85&section=footer" width="100%" alt="Footer Wave"/>
+<sub><em>Explainability-first · every score shows Positive & Risk factors.</em></sub>
 
 </div>
